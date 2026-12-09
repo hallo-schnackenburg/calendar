@@ -1,0 +1,40 @@
+<% months = feed.months(today) -%>
+<header>
+  <h1><%= h config.site_name %></h1>
+  <p class="meta">Stand <%= today.strftime("%d.%m.%Y") %> · <a href="/kalender.ics">Kalender abonnieren (ICS)</a></p>
+</header>
+<% if months.empty? -%>
+<p class="meta">Keine Termine.</p>
+<% else -%>
+<nav aria-label="Monate">
+<% months.each do |month, _| -%>
+  <a href="#m<%= month.strftime("%Y-%m") %>"><%= h month_name(month) %></a>
+<% end -%>
+</nav>
+<% months.each do |month, entries| -%>
+<section id="m<%= month.strftime("%Y-%m") %>">
+  <h2><%= h month_name(month) %></h2>
+  <ul class="list">
+<% entries.each do |entry| -%>
+    <li class="entry">
+      <p class="days"><%= h when_text(entry) %></p>
+      <h3><%= h entry.title %></h3>
+<%   if (meta = meta_text(entry)) -%>
+      <p class="meta"><%= h meta %></p>
+<%   end -%>
+<%   if entry.parts.any? -%>
+      <details><summary>Details</summary><table class="parts">
+<%     previous = nil -%>
+<%     entry.parts.each do |part| -%>
+<%       day = Calendar.day(part.start) -%>
+        <tr><th scope="row"><%= h weekday(day) if day != previous %></th><td><%= h Calendar.time_text(part.start, part.end) %></td><td><%= h part.title %></td></tr>
+<%       previous = day -%>
+<%     end -%>
+      </table></details>
+<%   end -%>
+    </li>
+<% end -%>
+  </ul>
+</section>
+<% end -%>
+<% end -%>

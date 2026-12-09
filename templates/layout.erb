@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+<% if config.noindex -%>
+  <meta name="robots" content="noindex, nofollow">
+<% end -%>
+  <title><%= h [page_title, config.site_name].compact.uniq.join(" – ") %></title>
+  <link rel="canonical" href="<%= h absolute(page_url) %>">
+  <link rel="alternate" type="text/calendar" title="<%= h config.site_name %>" href="/kalender.ics">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<%= body %>
+</body>
+</html>

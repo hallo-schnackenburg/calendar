@@ -1,0 +1,6 @@
+#!/usr/bin/env ruby
+# Builds the site from calendar.json into _site/ (the list is cut at today in Berlin, TODAY=2026-12-09 sets another day).
+require "bundler/setup"
+require_relative "../lib/calendar"
+
+Calendar::Builder.new.call

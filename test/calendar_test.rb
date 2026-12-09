@@ -1,0 +1,111 @@
+require "minitest/autorun"
+require "tmpdir"
+require_relative "../lib/calendar"
+
+class CalendarTest < Minitest::Test
+  def event(id, title, start, finish: nil, note: nil, places: [], parts: [])
+    { "id" => id, "title" => title, "start" => start, "end" => finish, "note" => note, "places" => places, "parts" => parts }.compact
+  end
+
+  def feed(*events)
+    Calendar::Feed.new("version" => 1, "generated" => "2026-12-09T21:00:00.000Z", "from" => "2026-01-01", "to" => "2027-12-31", "events" => events)
+  end
+
+  MARKT = ["markt", "Wochenmarkt", "2026-12-12T14:00"].freeze
+  PLACE = [{ "id" => "p", "name" => "Marktplatz" }].freeze
+
+  def test_days_text
+    day = ->(start, finish = nil) { Calendar.days_text(Calendar::Entry.new(start: start, end: finish)) }
+    assert_equal "Fr., 17. Juli", day.("2026-07-17")
+    assert_equal "Fr., 17. – So., 19. Juli", day.("2026-07-17T16:00", "2026-07-19")
+    assert_equal "Do., 30. Juli – So., 2. August", day.("2026-07-30", "2026-08-02")
+  end
+
+  def test_time_text
+    assert_equal "16:00 Uhr", Calendar.time_text("2026-12-12T16:00")
+    assert_equal "16:00–18:00 Uhr", Calendar.time_text("2026-12-12T16:00", "2026-12-12T18:00")
+    assert_equal "16:00 Uhr", Calendar.time_text("2026-12-12T16:00", "2026-12-13T02:00")
+    assert_nil Calendar.time_text("2026-12-12")
+  end
+
+  def test_upcoming_keeps_what_still_goes_on_today
+    f = feed(event("a", "Vorbei", "2026-12-01"), event("b", "Läuft", "2026-12-08", finish: "2026-12-10"), event("c", "Kommt", "2026-12-20"))
+    assert_equal %w[Läuft Kommt], f.upcoming(Date.new(2026, 12, 9)).map(&:title)
+  end
+
+  def test_a_date_that_began_before_this_month_is_in_this_month
+    f = feed(event("a", "Läuft", "2026-11-28", finish: "2026-12-12"), event("b", "Später", "2027-01-05"))
+    months = f.months(Date.new(2026, 12, 9))
+    assert_equal [Date.new(2026, 12, 1), Date.new(2027, 1, 1)], months.map(&:first)
+    assert_equal ["Läuft"], months.first.last.map(&:title)
+  end
+
+  def build(feed_json, env = {})
+    Dir.mktmpdir do |dir|
+      source = File.join(dir, "calendar.json")
+      File.write(source, JSON.generate(feed_json))
+      out = File.join(dir, "_site")
+      Calendar::Builder.new(Calendar::Config.new({ "CALENDAR_FILE" => source, "OUT_DIR" => out, "TODAY" => "2026-12-09", "BASE_URL" => "https://k.example.de/" }.merge(env))).call
+      return Dir[File.join(out, "**", "*")].select { |f| File.file?(f) }.to_h { |f| [f.sub("#{out}/", ""), File.read(f)] }
+    end
+  end
+
+  def json(*events) = { "version" => 1, "generated" => "2026-12-09T21:00:00.000Z", "from" => "2026-01-01", "to" => "2027-12-31", "events" => events }
+
+  def test_build_writes_page_feed_and_assets
+    capture_io { @files = build(json(event(*MARKT, places: PLACE, note: "jeden Samstag"))) }
+    assert_equal %w[404.html index.html kalender.ics style.css], @files.keys.sort
+    page = @files["index.html"]
+    assert_includes page, "Dezember 2026"
+    assert_includes page, "Sa., 12. Dezember · 14:00 Uhr"
+    assert_includes page, "Marktplatz · jeden Samstag"
+    assert_includes page, "Stand 09.12.2026"
+    refute_includes page, "noindex"
+  end
+
+  def test_programme_shows_the_weekday_once_per_day
+    parts = [{ "id" => "x", "title" => "Eröffnung", "start" => "2026-12-12T16:00" }, { "id" => "y", "title" => "Umzug", "start" => "2026-12-12T18:00", "end" => "2026-12-12T19:30" }]
+    capture_io { @files = build(json(event("fest", "Lichterfest", "2026-12-12", finish: "2026-12-13", parts: parts))) }
+    page = @files["index.html"]
+    assert_equal 1, page.scan("Samstag").size
+    assert_includes page, "18:00–19:30 Uhr"
+    assert_includes page, "<details><summary>Details</summary>"
+  end
+
+  def test_texts_are_escaped
+    capture_io { @files = build(json(event("a", "<b>A&B</b>", "2026-12-12"))) }
+    assert_includes @files["index.html"], "&lt;b&gt;A&amp;B&lt;/b&gt;"
+  end
+
+  def test_no_dates_says_so
+    capture_io { @files = build(json) }
+    assert_includes @files["index.html"], "Keine Termine."
+  end
+
+  def test_noindex_for_test_deployments
+    capture_io { @files = build(json(event(*MARKT)), "NOINDEX" => "1") }
+    assert_includes @files["index.html"], 'name="robots" content="noindex, nofollow"'
+    assert_includes @files["_headers"], "X-Robots-Tag: noindex"
+  end
+
+  def test_ics_has_dates_parts_and_escapes
+    parts = [{ "id" => "x", "title" => "Eröffnung", "start" => "2026-12-12T16:00" }]
+    capture_io { @files = build(json(event("fest", "Fest, groß; schön", "2026-12-12", finish: "2026-12-13", places: PLACE, parts: parts), event(*MARKT))) }
+    ics = @files["kalender.ics"]
+    assert ics.end_with?("END:VCALENDAR\r\n")
+    assert_includes ics, "SUMMARY:Fest\\, groß\\; schön"
+    assert_includes ics, "DTSTART;VALUE=DATE:20261212"
+    assert_includes ics, "DTEND;VALUE=DATE:20261214"
+    assert_includes ics, "DTSTART;TZID=Europe/Berlin:20261212T140000"
+    assert_includes ics, "UID:fest-20261212@k.example.de"
+    assert_includes ics, "RELATED-TO;RELTYPE=PARENT:fest-20261212@k.example.de"
+    assert_includes ics, "LOCATION:Marktplatz"
+    assert ics.split("\r\n").all? { |l| l.bytesize <= 75 }
+  end
+
+  def test_berlin_today_does_not_change_the_zone_of_the_process
+    before = ENV["TZ"]
+    assert_kind_of Date, Calendar.berlin_today
+    before.nil? ? assert_nil(ENV["TZ"]) : assert_equal(before, ENV["TZ"])
+  end
+end
