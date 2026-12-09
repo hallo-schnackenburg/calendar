@@ -25,6 +25,6 @@ Settings (environment variables):
 | `EDITOR_DIR`    | `../editor`                          | the editor repo for `bin/data` (needs its `npm install`) |
 | `PORT`          | `4002`                               | local server port |
 
-The list is cut at the day of the build, so the site is made again every night (`schedule` in `.github/workflows/build.yml`; it builds the data repository named in the repository variable `SCHEDULE_SOURCE`, the production repository if it is not set).
+The list is cut at the day of the build, so the site is made again every night (`schedule` in `.github/workflows/build.yml`; it builds the data repository named in the repository variable `SCHEDULE_SOURCE` and the production repository if it is not set, so it fails every night as long as that is not in use).
 
 Layout: `lib/calendar.rb` (loading, texts, feed, build), `templates/` (ERB: `layout`, `index`, `not_found`), `assets/style.css`.

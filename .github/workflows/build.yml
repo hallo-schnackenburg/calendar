@@ -3,7 +3,8 @@
 # the schedule below, or by hand.
 #
 #   source  the data repository (owner/name); the production repository gives the main branch of the project, any other one its own branch
-#           (database-dev: `dev`, database-staging: `staging`). The schedule uses the variable SCHEDULE_SOURCE of this repository.
+#           (database-dev: `dev`, database-staging: `staging`). The schedule uses the variable SCHEDULE_SOURCE of this repository, the production repository
+#           if it is not set (it fails every night as long as that is not in use, on purpose: so it is not forgotten).
 #   ref     `main`: the calendar.json of the branch `artifacts`; `pr/<number>`: the one a pull request made (branch `previews`, pr/<number>/calendar.json),
 #           the address of its deployment is then put into a comment of the pull request
 #
@@ -39,7 +40,7 @@ jobs:
       SOURCE: ${{ inputs.source || vars.SCHEDULE_SOURCE || 'hallo-schnackenburg/database-production' }}
       REF: ${{ inputs.ref || 'main' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: '3.3'
@@ -92,7 +93,7 @@ jobs:
       - name: Token for the data repository
         id: app
         if: startsWith(env.REF, 'pr/')
-        uses: actions/create-github-app-token@v2
+        uses: actions/create-github-app-token@v3
         with:
           app-id: ${{ secrets.DISPATCH_APP_ID }}
           private-key: ${{ secrets.DISPATCH_APP_PRIVATE_KEY }}
