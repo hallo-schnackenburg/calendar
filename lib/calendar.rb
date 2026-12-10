@@ -95,7 +95,7 @@ module Calendar
       host = URI(base_url).host
       stamp = (Time.parse(generated).utc rescue Time.now.utc).strftime("%Y%m%dT%H%M%SZ")
       lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//#{name}//Kalender//DE", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
-               "X-WR-CALNAME:#{escape(name)}", "X-WR-TIMEZONE:Europe/Berlin", *TIMEZONE]
+               "X-WR-CALNAME:#{escape(name)}", "X-WR-TIMEZONE:Europe/Berlin", "REFRESH-INTERVAL;VALUE=DURATION:PT15M", "X-PUBLISHED-TTL:PT15M", *TIMEZONE]
       events.each do |event|
         uid = "#{event.id}-#{event.start.delete("-:")}@#{host}"
         lines.concat(vevent(uid, stamp, event.title, event.start, event.end, place_text(event.places), event.note))

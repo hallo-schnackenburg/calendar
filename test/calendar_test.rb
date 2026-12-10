@@ -93,6 +93,9 @@ class CalendarTest < Minitest::Test
     capture_io { @files = build(json(event("fest", "Fest, groß; schön", "2026-12-12", finish: "2026-12-13", places: PLACE, parts: parts), event(*MARKT))) }
     ics = @files["kalender.ics"]
     assert ics.end_with?("END:VCALENDAR\r\n")
+    assert_includes ics, "REFRESH-INTERVAL;VALUE=DURATION:PT15M\r\n"
+    assert_includes ics, "X-PUBLISHED-TTL:PT15M\r\n"
+    assert_includes @files["index.html"], 'href="webcal://k.example.de/kalender.ics"'
     assert_includes ics, "SUMMARY:Fest\\, groß\\; schön"
     assert_includes ics, "DTSTART;VALUE=DATE:20261212"
     assert_includes ics, "DTEND;VALUE=DATE:20261214"
