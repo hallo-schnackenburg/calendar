@@ -4,7 +4,7 @@ The calendar of Schnackenburg as a small static site: all dates still to come by
 
 ```sh
 bundle install
-bin/serve [ref]  # ref: a branch, tag, commit or pull request (pr/12) of the data repo instead of its checkout; makes tmp/calendar.json from the local data, builds into _site/, serves http://localhost:4002/, rebuilds on changes
+bin/serve [ref]  # ref: a branch, tag, commit or pull request (pr/12) of the data repo instead of its checkout; makes tmp/calendar.json from the local data, builds into _site/, serves http://localhost:4002/, rebuilds on changes; pulls the data repository every 30 s (`PULL_INTERVAL`, 0 = off)
 bin/build        # build only (needs tmp/calendar.json or CALENDAR_FILE)
 bin/data [ref]   # makes tmp/calendar.json from the local data (or ref)
 ruby test/calendar_test.rb
