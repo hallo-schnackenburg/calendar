@@ -17,7 +17,7 @@ Settings (environment variables):
 | `CALENDAR_FILE` | `tmp/calendar.json`                  | `calendar.json` of the data repository |
 | `OUT_DIR`       | `_site`                              | where the site is written |
 | `BASE_URL`      | `https://kalender.schnackenburg.de`  | canonical URLs, the feed |
-| `SITE_NAME`     | `Kalender Schnackenburg`             | title of the site and the feed |
+| `SITE_NAME`     | `Schnackenburg Kalender`             | title of the site and the feed |
 | `TODAY`         | today in Berlin                      | the day the list is cut at (`2026-12-09`) |
 | `NOINDEX`       | –                                    | `1`: not for search engines (meta tag and `_headers`); the build workflow sets it for everything but the production data |
 | `CONTENTS_DIR`  | `../database/dev`                    | data for `bin/data` and `bin/serve` |

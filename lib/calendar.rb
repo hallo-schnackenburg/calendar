@@ -32,7 +32,7 @@ module Calendar
       @calendar_file = File.expand_path(env.fetch("CALENDAR_FILE", File.join(ROOT, "tmp", "calendar.json")))
       @out_dir       = File.expand_path(env.fetch("OUT_DIR", File.join(ROOT, "_site")))
       @base_url      = env.fetch("BASE_URL", "https://kalender.schnackenburg.de").sub(%r{/+\z}, "")
-      @site_name     = env.fetch("SITE_NAME", "Kalender Schnackenburg")
+      @site_name     = env.fetch("SITE_NAME", "Schnackenburg Kalender")
       @today         = env["TODAY"] ? Date.parse(env["TODAY"]) : Calendar.berlin_today
       @noindex       = env["NOINDEX"] == "1" # test deployments: not for search engines
     end
