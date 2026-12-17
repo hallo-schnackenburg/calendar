@@ -1,44 +1,29 @@
-<% months = feed.months(today) -%>
-<div class="page-title">
-<h1>Kalender</h1>
-<p class="meta">Stand <%= today.strftime("%d.%m.%Y") %> · <a href="webcal://<%= URI(config.base_url).host %>/kalender.ics">Kalender abonnieren</a> · <a href="/kalender.ics">ICS</a></p>
-</div>
+<% entries = feed.months(today).flat_map(&:last) -%>
 <div class="page-body">
-<% if months.empty? -%>
+<h1 class="sr-only">Kalender</h1>
+<% if entries.empty? -%>
 <p class="meta">Keine Termine.</p>
 <% else -%>
-<% if months.size > 1 -%>
-<nav class="months" aria-label="Monate">
-<% months.each do |month, _| -%>
-  <a class="chip" href="#m<%= month.strftime("%Y-%m") %>"><%= h month_name(month) %></a>
-<% end -%>
-</nav>
-<% end -%>
-<% months.each do |month, entries| -%>
-<section id="m<%= month.strftime("%Y-%m") %>">
-  <h2><%= h month_name(month) %></h2>
-  <ul class="list">
+<ul class="list">
 <% entries.each do |entry| -%>
-    <li class="entry">
-      <p class="meta"><%= h when_text(entry) %></p>
-      <h3><%= h entry.title %></h3>
+  <li class="entry panel">
+    <p class="meta"><%= h when_text(entry) %></p>
+    <h3><%= h entry.title %></h3>
 <%   if (meta = meta_text(entry)) -%>
-      <p class="meta"><%= h meta %></p>
+    <p class="meta"><%= h meta %></p>
 <%   end -%>
 <%   if entry.parts.any? -%>
-      <details><summary>Details</summary><table class="parts">
+    <details><summary>Details</summary><table class="parts">
 <%     previous = nil -%>
 <%     entry.parts.each do |part| -%>
 <%       day = Calendar.day(part.start) -%>
-        <tr><th scope="row"><%= h weekday(day) if day != previous %></th><td><%= h Calendar.time_text(part.start, part.end) %></td><td><%= h part.title %></td></tr>
+      <tr><th scope="row"><%= h weekday(day) if day != previous %></th><td><%= h Calendar.time_text(part.start, part.end) %></td><td><%= h part.title %></td></tr>
 <%       previous = day -%>
 <%     end -%>
-      </table></details>
+    </table></details>
 <%   end -%>
-    </li>
+  </li>
 <% end -%>
-  </ul>
-</section>
-<% end -%>
+</ul>
 <% end -%>
 </div>

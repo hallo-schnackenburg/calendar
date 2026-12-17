@@ -14,7 +14,6 @@ module Calendar
 
   MONTHS = %w[Januar Februar März April Mai Juni Juli August September Oktober November Dezember].freeze
   WEEKDAYS = %w[Sonntag Montag Dienstag Mittwoch Donnerstag Freitag Samstag].freeze
-  WEEKDAYS_SHORT = %w[So Mo Di Mi Do Fr Sa].freeze
 
   # The day in Berlin, whatever time zone the machine has: the list is cut at it.
   def self.berlin_today
@@ -44,11 +43,11 @@ module Calendar
   def self.day(text) = Date.parse(text[0, 10])
   def self.last_day(entry) = day(entry.end || entry.start)
 
-  # "Fr., 17. Juli", "Fr., 17. – So., 19. Juli", "Do., 30. Juli – So., 2. August".
+  # "Freitag, 17. Juli", "Freitag, 17. – Sonntag, 19. Juli", "Donnerstag, 30. Juli – Sonntag, 2. August".
   def self.days_text(entry)
     first = day(entry.start)
     last = day(entry.end || entry.start)
-    short = ->(d) { "#{WEEKDAYS_SHORT[d.wday]}., #{d.day}." }
+    short = ->(d) { "#{WEEKDAYS[d.wday]}, #{d.day}." }
     return "#{short.(first)} #{MONTHS[first.month - 1]}" if first == last
     return "#{short.(first)} – #{short.(last)} #{MONTHS[last.month - 1]}" if first.month == last.month && first.year == last.year
     "#{short.(first)} #{MONTHS[first.month - 1]} – #{short.(last)} #{MONTHS[last.month - 1]}"
@@ -165,7 +164,6 @@ module Calendar
     def h(text) = CGI.escapeHTML(text.to_s)
     def absolute(path) = "#{config.base_url}#{path}"
     def today = config.today
-    def month_name(date) = "#{MONTHS[date.month - 1]} #{date.year}"
     def weekday(date) = WEEKDAYS[date.wday]
     def when_text(entry) = [Calendar.days_text(entry), Calendar.time_text(entry.start, entry.end)].compact.join(" · ")
 

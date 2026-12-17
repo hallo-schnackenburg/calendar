@@ -16,9 +16,9 @@ class CalendarTest < Minitest::Test
 
   def test_days_text
     day = ->(start, finish = nil) { Calendar.days_text(Calendar::Entry.new(start: start, end: finish)) }
-    assert_equal "Fr., 17. Juli", day.("2026-07-17")
-    assert_equal "Fr., 17. – So., 19. Juli", day.("2026-07-17T16:00", "2026-07-19")
-    assert_equal "Do., 30. Juli – So., 2. August", day.("2026-07-30", "2026-08-02")
+    assert_equal "Freitag, 17. Juli", day.("2026-07-17")
+    assert_equal "Freitag, 17. – Sonntag, 19. Juli", day.("2026-07-17T16:00", "2026-07-19")
+    assert_equal "Donnerstag, 30. Juli – Sonntag, 2. August", day.("2026-07-30", "2026-08-02")
   end
 
   def test_time_text
@@ -57,10 +57,10 @@ class CalendarTest < Minitest::Test
     assert_equal %w[404.html index.html kalender.ics style.css], @files.keys.reject { |k| k.start_with?("shared/") }.sort
     assert_includes @files.keys, "shared/components.css"
     page = @files["index.html"]
-    assert_includes page, "Dezember 2026"
-    assert_includes page, "Sa., 12. Dezember · 14:00 Uhr"
+    refute_includes page, "<h2"
+    assert_includes page, "Samstag, 12. Dezember · 14:00 Uhr"
     assert_includes page, "Marktplatz · jeden Samstag"
-    assert_includes page, "Stand 09.12.2026"
+    assert_includes page, "webcal://k.example.de/kalender.ics"
     refute_includes page, "noindex"
   end
 
@@ -68,7 +68,7 @@ class CalendarTest < Minitest::Test
     parts = [{ "id" => "x", "title" => "Eröffnung", "start" => "2026-12-12T16:00" }, { "id" => "y", "title" => "Umzug", "start" => "2026-12-12T18:00", "end" => "2026-12-12T19:30" }]
     capture_io { @files = build(json(event("fest", "Lichterfest", "2026-12-12", finish: "2026-12-13", parts: parts))) }
     page = @files["index.html"]
-    assert_equal 1, page.scan("Samstag").size
+    assert_equal 1, page.scan(%(<th scope="row">Samstag</th>)).size
     assert_includes page, "18:00–19:30 Uhr"
     assert_includes page, "<details><summary>Details</summary>"
   end

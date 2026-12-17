@@ -15,9 +15,11 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <div class="sheet">
   <header class="page-head wrap">
-    <span class="site-name"><%= h config.site_name %></span>
+    <div class="page-head__top">
+      <span class="site-name"><%= h config.site_name %></span>
+      <nav class="account"><a href="webcal://<%= URI(config.base_url).host %>/kalender.ics">Abonnieren</a><span aria-hidden="true">·</span><a href="/kalender.ics">ICS</a></nav>
+    </div>
 <% unless page_url == "/" -%>
     <a class="back" href="/">← Zum Kalender</a>
 <% end -%>
@@ -25,6 +27,5 @@
   <main class="wrap">
 <%= body %>
   </main>
-  </div>
 </body>
 </html>
