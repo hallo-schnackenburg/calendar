@@ -1,12 +1,16 @@
 <% months = feed.months(today) -%>
-<p class="subtitle">Stand <%= today.strftime("%d.%m.%Y") %> · <a href="webcal://<%= URI(config.base_url).host %>/kalender.ics">Kalender abonnieren</a> · <a href="/kalender.ics">ICS</a></p>
+<div class="page-title">
+<h1>Kalender</h1>
+<p class="meta">Stand <%= today.strftime("%d.%m.%Y") %> · <a href="webcal://<%= URI(config.base_url).host %>/kalender.ics">Kalender abonnieren</a> · <a href="/kalender.ics">ICS</a></p>
+</div>
+<div class="page-body">
 <% if months.empty? -%>
 <p class="meta">Keine Termine.</p>
 <% else -%>
 <% if months.size > 1 -%>
 <nav class="months" aria-label="Monate">
 <% months.each do |month, _| -%>
-  <a class="pill" href="#m<%= month.strftime("%Y-%m") %>"><%= h month_name(month) %></a>
+  <a class="chip" href="#m<%= month.strftime("%Y-%m") %>"><%= h month_name(month) %></a>
 <% end -%>
 </nav>
 <% end -%>
@@ -37,3 +41,4 @@
 </section>
 <% end -%>
 <% end -%>
+</div>
