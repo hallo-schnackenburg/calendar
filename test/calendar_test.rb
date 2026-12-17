@@ -54,7 +54,8 @@ class CalendarTest < Minitest::Test
 
   def test_build_writes_page_feed_and_assets
     capture_io { @files = build(json(event(*MARKT, places: PLACE, note: "jeden Samstag"))) }
-    assert_equal %w[404.html index.html kalender.ics style.css], @files.keys.sort
+    assert_equal %w[404.html index.html kalender.ics style.css], @files.keys.reject { |k| k.start_with?("shared/") }.sort
+    assert_includes @files.keys, "shared/components.css"
     page = @files["index.html"]
     assert_includes page, "Dezember 2026"
     assert_includes page, "Sa., 12. Dezember · 14:00 Uhr"

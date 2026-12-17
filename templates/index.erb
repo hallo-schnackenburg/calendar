@@ -1,23 +1,22 @@
 <% months = feed.months(today) -%>
-<header>
-  <h1><%= h config.site_name %></h1>
-  <p class="meta">Stand <%= today.strftime("%d.%m.%Y") %> · <a href="webcal://<%= URI(config.base_url).host %>/kalender.ics">Kalender abonnieren</a> · <a href="/kalender.ics">ICS</a></p>
-</header>
+<p class="subtitle">Stand <%= today.strftime("%d.%m.%Y") %> · <a href="webcal://<%= URI(config.base_url).host %>/kalender.ics">Kalender abonnieren</a> · <a href="/kalender.ics">ICS</a></p>
 <% if months.empty? -%>
 <p class="meta">Keine Termine.</p>
 <% else -%>
-<nav aria-label="Monate">
+<% if months.size > 1 -%>
+<nav class="months" aria-label="Monate">
 <% months.each do |month, _| -%>
-  <a href="#m<%= month.strftime("%Y-%m") %>"><%= h month_name(month) %></a>
+  <a class="pill" href="#m<%= month.strftime("%Y-%m") %>"><%= h month_name(month) %></a>
 <% end -%>
 </nav>
+<% end -%>
 <% months.each do |month, entries| -%>
 <section id="m<%= month.strftime("%Y-%m") %>">
   <h2><%= h month_name(month) %></h2>
   <ul class="list">
 <% entries.each do |entry| -%>
     <li class="entry">
-      <p class="days"><%= h when_text(entry) %></p>
+      <p class="meta"><%= h when_text(entry) %></p>
       <h3><%= h entry.title %></h3>
 <%   if (meta = meta_text(entry)) -%>
       <p class="meta"><%= h meta %></p>
