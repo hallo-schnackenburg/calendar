@@ -14,6 +14,8 @@
 .back { display: inline-flex; align-self: flex-start; padding: 7px 0; margin: -7px 0; color: var(--muted); font: 400 14px/1.2 var(--font-body); text-decoration: none; }
 @media (hover: hover) { .back:hover { color: var(--foreground); text-decoration: underline; } }
 .page-head.wrap { padding-top: var(--space-5); }
+/* A white sheet on the grey ground: the header and the content of a page that has no panels of its own. */
+.sheet { width: calc(100% - 2 * var(--edge)); max-width: calc(var(--wrap) + 2.5rem); margin: var(--edge) auto; border-radius: var(--radius-3xl); background: var(--surface); }
 .page-title { margin-top: var(--space-6); }
 .page-title h1 { margin: 0; }
 .page-title .meta, .page-title .subtitle { margin: var(--space-2) 0 0; }
