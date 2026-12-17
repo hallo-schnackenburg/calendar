@@ -112,4 +112,13 @@ class CalendarTest < Minitest::Test
     assert_kind_of Date, Calendar.berlin_today
     before.nil? ? assert_nil(ENV["TZ"]) : assert_equal(before, ENV["TZ"])
   end
+  def test_favicon_is_green_and_grey_for_test_deployments
+    capture_io { @files = build(json(event(*MARKT))) }
+    assert_includes @files["index.html"], 'href="/shared/icons/calendar.svg"'
+    capture_io { @files = build(json(event(*MARKT)), "NOINDEX" => "1") }
+    assert_includes @files["index.html"], 'href="/shared/icons/calendar-dev.svg"'
+    assert_includes @files["index.html"], 'rel="apple-touch-icon" href="/shared/icons/calendar-dev.png"'
+    %w[calendar.svg calendar.png calendar-dev.svg calendar-dev.png].each { |f| assert File.exist?(File.join(Calendar::ROOT, "assets", "shared", "icons", f)), f }
+  end
+
 end
