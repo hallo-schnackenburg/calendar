@@ -1,6 +1,6 @@
 <% entries = feed.months(today).flat_map(&:last) -%>
+<div class="page-title title-row"><h1>Kalender</h1><a class="chip chip--accent" href="<%= h webcal_url %>" data-subscribe>Abonnieren</a></div>
 <div class="page-body">
-<h1 class="sr-only">Kalender</h1>
 <% if entries.empty? -%>
 <p class="meta">Keine Termine.</p>
 <% else -%>
@@ -8,19 +8,9 @@
 <% entries.each do |entry| -%>
   <li class="entry panel">
     <p class="meta"><%= h when_text(entry) %></p>
-    <h3><%= h entry.title %></h3>
+    <h3><a class="stretched" href="<%= h entry.path %>"><%= h entry.title %></a></h3>
 <%   if (meta = meta_text(entry)) -%>
     <p class="meta"><%= h meta %></p>
-<%   end -%>
-<%   if entry.parts.any? -%>
-    <details><summary>Details</summary><table class="parts">
-<%     previous = nil -%>
-<%     entry.parts.each do |part| -%>
-<%       day = Calendar.day(part.start) -%>
-      <tr><th scope="row"><%= h weekday(day) if day != previous %></th><td><%= h Calendar.time_text(part.start, part.end) %></td><td><%= h part.title %></td></tr>
-<%       previous = day -%>
-<%     end -%>
-    </table></details>
 <%   end -%>
   </li>
 <% end -%>

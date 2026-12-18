@@ -1,0 +1,48 @@
+<div class="page-title"><h1><%= h entry.title %></h1></div>
+<div class="page-body">
+  <section class="panel detail">
+    <p class="when"><%= h when_text(entry) %></p>
+    <dl class="facts">
+<%   unless entry.organizers.empty? -%>
+      <dt>Veranstalter</dt><dd><%= h entry.organizers.map { |o| o["name"] }.join(", ") %></dd>
+<%   end -%>
+<%   unless entry.places.empty? -%>
+      <dt>Ort</dt><dd><%= h place_text(entry.places) %></dd>
+<%   end -%>
+<%   if entry.note.to_s != "" -%>
+      <dt>Hinweis</dt><dd><%= h entry.note %></dd>
+<%   end -%>
+    </dl>
+<%   if entry.description.to_s.strip != "" -%>
+    <div class="text"><%= paragraphs(entry.description) %></div>
+<%   end -%>
+<%   if (found = map(entry)) -%>
+<%     place, map = found -%>
+    <div class="map-box">
+      <a class="map" href="https://www.openstreetmap.org/?mlat=<%= map.lat %>&amp;mlon=<%= map.lon %>#map=17/<%= map.lat %>/<%= map.lon %>" aria-label="Karte: <%= h place["name"] %>">
+        <span class="map__grid" style="grid-template-columns:repeat(<%= map.columns %>,256px);margin:-<%= map.top.round %>px 0 0 -<%= map.left.round %>px"><% map.tiles.each do |x, y| %><img src="/karten/<%= Calendar::Map::ZOOM %>/<%= x %>/<%= y %>.png" width="256" height="256" alt="" loading="lazy"><% end %></span>
+        <span class="map__pin"></span>
+      </a>
+      <p class="attribution"><a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> ©</p>
+    </div>
+<%   end -%>
+<%   if entry.parts.any? -%>
+    <table class="parts">
+<%     previous = nil -%>
+<%     entry.parts.each do |part| -%>
+<%       day = Calendar.day(part.start) -%>
+      <tr><th scope="row"><%= h weekday(day) if day != previous %></th><td><%= h Calendar.time_text(part.start, part.end) %></td><td><%= h part.title %></td></tr>
+<%       previous = day -%>
+<%     end -%>
+    </table>
+<%   end -%>
+<%   if entry.links.any? -%>
+    <ul class="links">
+<%     entry.links.each do |link| -%>
+      <li><a href="<%= h link["url"] %>"><%= h link["label"] %></a></li>
+<%     end -%>
+    </ul>
+<%   end -%>
+    <p class="actions"><a class="button" href="<%= h entry.path %>termin.ics">Zum Kalender hinzufügen</a></p>
+  </section>
+</div>

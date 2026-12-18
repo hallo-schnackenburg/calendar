@@ -17,8 +17,10 @@
 <body>
   <header class="page-head wrap">
     <div class="page-head__top">
-      <span class="site-name"><%= h config.site_name %></span>
-      <nav class="account"><a href="<%= h webcal_url %>" data-subscribe>Abonnieren</a></nav>
+      <span class="site-name">Schnackenburg</span>
+<% if page_url == "/" -%>
+      <span class="meta">Stand <%= today.strftime("%d.%m.%Y") %></span>
+<% end -%>
     </div>
 <% unless page_url == "/" -%>
     <a class="back" href="/">← Zum Kalender</a>

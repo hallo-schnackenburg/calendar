@@ -54,10 +54,15 @@ class CalendarTest < Minitest::Test
 
   def test_build_writes_page_feed_and_assets
     capture_io { @files = build(json(event(*MARKT, places: PLACE, note: "jeden Samstag"))) }
-    assert_equal %w[404.html index.html kalender.ics style.css subscribe.js], @files.keys.reject { |k| k.start_with?("shared/") }.sort
+    assert_equal %w[404.html index.html kalender.ics style.css subscribe.js termine/wochenmarkt-2026-12-12/index.html termine/wochenmarkt-2026-12-12/termin.ics], @files.keys.reject { |k| k.start_with?("shared/") }.sort
     assert_includes @files.keys, "shared/components.css"
+    assert_includes @files["index.html"], 'href="/termine/wochenmarkt-2026-12-12/"'
+    assert_includes @files["index.html"], "chip chip--accent"
+    refute_includes @files["index.html"], "<details"
     page = @files["index.html"]
     refute_includes page, "<h2"
+    assert_includes page, "Stand 09.12.2026"
+    assert_includes page, "<h1>Kalender</h1>"
     assert_includes page, "Samstag, 12. Dezember · 14:00 Uhr"
     assert_includes page, "Marktplatz · jeden Samstag"
     assert_includes page, "webcal://k.example.de/kalender.ics"
@@ -68,10 +73,10 @@ class CalendarTest < Minitest::Test
   def test_programme_shows_the_weekday_once_per_day
     parts = [{ "id" => "x", "title" => "Eröffnung", "start" => "2026-12-12T16:00" }, { "id" => "y", "title" => "Umzug", "start" => "2026-12-12T18:00", "end" => "2026-12-12T19:30" }]
     capture_io { @files = build(json(event("fest", "Lichterfest", "2026-12-12", finish: "2026-12-13", parts: parts))) }
-    page = @files["index.html"]
+    page = @files["termine/lichterfest-2026-12-12/index.html"]
     assert_equal 1, page.scan(%(<th scope="row">Samstag</th>)).size
     assert_includes page, "18:00–19:30 Uhr"
-    assert_includes page, "<details><summary>Details</summary>"
+    refute_includes @files["index.html"], "Umzug"
   end
 
   def test_texts_are_escaped
@@ -122,4 +127,57 @@ class CalendarTest < Minitest::Test
     %w[calendar.svg calendar.png calendar-dev.svg calendar-dev.png].each { |f| assert File.exist?(File.join(Calendar::ROOT, "assets", "shared", "icons", f)), f }
   end
 
+
+  def test_detail_page_and_single_ics
+    full = event(*MARKT, places: [{ "id" => "p", "name" => "Marktplatz", "address" => "Am Markt 1" }], note: "jeden Samstag")
+    full.merge!("description" => "Erster Absatz.\n\nZweiter <Absatz>.", "organizers" => [{ "id" => "o", "name" => "Gilde" }],
+                "links" => [{ "label" => "Programm", "url" => "https://example.org/p" }])
+    capture_io { @files = build(json(full, event("markt", "Wochenmarkt", "2026-12-12T14:00"))) }
+    assert_equal %w[wochenmarkt-2026-12-12 wochenmarkt-2026-12-12-2], @files.keys.grep(%r{index\.html}).filter_map { |k| k[%r{termine/(.+)/}, 1] }
+    page = @files["termine/wochenmarkt-2026-12-12/index.html"]
+    assert_includes page, "<h1>Wochenmarkt</h1>"
+    assert_includes page, "Marktplatz, Am Markt 1"
+    assert_includes page, "Gilde"
+    assert_includes page, "<p>Zweiter &lt;Absatz&gt;.</p>"
+    assert_includes page, 'href="https://example.org/p">Programm'
+    assert_includes page, 'href="/termine/wochenmarkt-2026-12-12/termin.ics"'
+    assert_includes page, "← Zum Kalender"
+    ics = @files["termine/wochenmarkt-2026-12-12/termin.ics"]
+    assert_equal 1, ics.scan("BEGIN:VEVENT").size
+    refute_includes ics, "X-WR-CALNAME"
+    assert_equal 2, @files["kalender.ics"].scan("BEGIN:VEVENT").size
+  end
+
+  def test_map_from_cached_tiles
+    location = { "lat" => 53.0175568, "lon" => 11.5 }
+    x, y = Calendar::Map.position(location["lat"], location["lon"])
+    assert_in_delta 2.0 ** 16 * (11.5 + 180) / 360, x, 1e-6
+    place = [{ "id" => "p", "name" => "Marktplatz", "location" => location }]
+    Dir.mktmpdir do |cache|
+      (x.floor - 2..x.floor + 2).each do |tx|
+        (y.floor - 1..y.floor + 1).each do |ty|
+          FileUtils.mkdir_p(File.join(cache, "16", tx.to_s))
+          File.write(File.join(cache, "16", tx.to_s, "#{ty}.png"), "png")
+        end
+      end
+      env = { "TILES_DIR" => cache, "FETCH_TILES" => "0" }
+      capture_io { @files = build(json(event(*MARKT, places: place)), env) }
+      page = @files["termine/wochenmarkt-2026-12-12/index.html"]
+      assert_equal 15, page.scan(%r{<img src="/karten/16/}).size
+      assert_includes page, "<a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> ©"
+      assert_includes page, "mlat=53.0175568"
+      assert_equal 15, @files.keys.count { |k| k.start_with?("karten/16/") }
+      refute_includes @files["index.html"], "karten/"
+    end
+  end
+
+  def test_no_map_without_coordinates_or_tiles
+    capture_io { @files = build(json(event(*MARKT, places: PLACE))) }
+    refute_includes @files["termine/wochenmarkt-2026-12-12/index.html"], "map-box"
+    place = [{ "id" => "p", "name" => "Marktplatz", "location" => { "lat" => 53.0, "lon" => 11.5 } }]
+    Dir.mktmpdir do |cache|
+      capture_io { @files = build(json(event(*MARKT, places: place)), "TILES_DIR" => cache, "FETCH_TILES" => "0") }
+      refute_includes @files["termine/wochenmarkt-2026-12-12/index.html"], "map-box"
+    end
+  end
 end

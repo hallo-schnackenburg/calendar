@@ -1,6 +1,6 @@
 # calendar
 
-The calendar of Schnackenburg as a small static site: all dates still to come by month, the programme of an event under it, and the feed `kalender.ics` for calendar programs. A client of `calendar.json`, which the CI of the data repository makes from its events (editor: `core/src/calendar.ts`) and keeps on the branch `artifacts`.
+The calendar of Schnackenburg as a small static site: all dates still to come as a list, a page of its own for each date (`/termine/<title>-<day>/`, with the programme, place, organizers and links, and a `termin.ics` to add just that date to a calendar), and the feed `kalender.ics` for calendar programs. A client of `calendar.json`, which the CI of the data repository makes from its events (editor: `core/src/calendar.ts`) and keeps on the branch `artifacts`.
 
 ```sh
 bundle install
