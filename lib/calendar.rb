@@ -3,6 +3,7 @@ require "date"
 require "erb"
 require "fileutils"
 require "json"
+require "shellwords"
 require "time"
 require "uri"
 require_relative "map"
@@ -183,6 +184,15 @@ module Calendar
     attr_reader :config, :feed
 
     def h(text) = CGI.escapeHTML(text.to_s)
+
+    # The note under every page: when it was built, from which code and which data (as far as git knows them).
+    def build_stamp
+      @@build_stamp ||= begin
+        commit = ->(dir) { `git -C #{dir.to_s.shellescape} rev-parse --short=7 HEAD 2>/dev/null`.strip.then { |c| c.empty? ? nil : c } }
+        ENV["TZ"] ||= "Europe/Berlin"
+        ["Gebaut am #{Time.now.strftime("%d.%m.%Y, %H:%M")}", "Code #{commit.(ROOT) || "unbekannt"}", "Daten #{ENV["DATA_COMMIT"] || "unbekannt"}"].join(" · ")
+      end
+    end
     def absolute(path) = "#{config.base_url}#{path}"
     def today = config.today
     def webcal_url = "webcal://#{URI(config.base_url).host}/kalender.ics"

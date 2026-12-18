@@ -7,11 +7,8 @@
 <ul class="list">
 <% entries.each do |entry| -%>
   <li class="entry panel">
-    <p class="meta"><%= h when_text(entry) %></p>
     <h3><a class="stretched" href="<%= h entry.path %>"><%= h entry.title %></a></h3>
-<%   if (meta = meta_text(entry)) -%>
-    <p class="meta"><%= h meta %></p>
-<%   end -%>
+    <p class="meta"><%= h [when_text(entry), meta_text(entry)].compact.join(" · ") %></p>
   </li>
 <% end -%>
 </ul>

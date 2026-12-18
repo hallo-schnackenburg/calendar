@@ -65,9 +65,14 @@ class CalendarTest < Minitest::Test
     assert_includes page, "<h1>Kalender</h1>"
     assert_includes page, "Samstag, 12. Dezember · 14:00 Uhr"
     assert_includes page, "Marktplatz · jeden Samstag"
+    assert_includes page, "Samstag, 12. Dezember · 14:00 Uhr · Marktplatz · jeden Samstag"
     assert_includes page, "webcal://k.example.de/kalender.ics"
     assert_includes page, "https://www.google.com/calendar/render?cid=webcal%3A%2F%2Fk.example.de%2Fkalender.ics"
     refute_includes page, "noindex"
+    refute_includes page, "build-toggle"
+    capture_io { @test = build(json(event(*MARKT, places: PLACE)), "NOINDEX" => "1") }
+    assert_match(/Gebaut am \d\d\.\d\d\.\d{4}, \d\d:\d\d · Code \w+ · Daten unbekannt/, @test["index.html"])
+    assert_includes @test["index.html"], "build-toggle"
   end
 
   def test_programme_shows_the_weekday_once_per_day
