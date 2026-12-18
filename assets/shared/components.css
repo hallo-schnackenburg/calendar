@@ -1,7 +1,8 @@
 /* Shared components of the Schnackenburg apps. Needs tokens.css. Rules and sources: DESIGN.md. Source of truth: the `style` folder (copies come through `bin/sync`). */
 
 /* --- focus: one ring everywhere, shown for the keyboard only --- */
-:where(a, button, textarea, input, select, summary):focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
+:where(button, textarea, input, select, summary, a.button):focus-visible, .button.is-focus { outline: 2px solid var(--muted); outline-offset: 2px; } /* .is-focus only shows the ring on the reference page */
+a:not(.button):is(:focus-visible, .is-focus) { outline: none; text-decoration: underline 2px; text-underline-offset: 4px; } /* a text link has no ring: it gets a thick underline */
 
 /* --- page header: the top group (site name, the back link directly below), then the title with its meta line, then the content. Small gaps connect, large gaps separate --- */
 .page-head { display: flex; flex-direction: column; gap: var(--space-2); }
@@ -108,7 +109,7 @@ select.edit { width: 100%; max-width: 100%; min-height: var(--field-height); pad
 .tabs:has(> input:nth-of-type(1):focus-visible) .tablist > :nth-child(1),
 .tabs:has(> input:nth-of-type(2):focus-visible) .tablist > :nth-child(2),
 .tabs:has(> input:nth-of-type(3):focus-visible) .tablist > :nth-child(3),
-.tabs:has(> input:nth-of-type(4):focus-visible) .tablist > :nth-child(4) { outline: 2px solid var(--foreground); outline-offset: 2px; }
+.tabs:has(> input:nth-of-type(4):focus-visible) .tablist > :nth-child(4) { outline: 2px solid var(--muted); outline-offset: 2px; }
 .tabs > .way { grid-column: 1; grid-row: 2; margin-top: var(--space-5); visibility: hidden; }
 
 /* --- dialog: one style everywhere. The answer that goes on is the large button on top, the way out a quiet one below it --- */

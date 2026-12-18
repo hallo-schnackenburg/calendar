@@ -164,6 +164,8 @@ module Calendar
     def h(text) = CGI.escapeHTML(text.to_s)
     def absolute(path) = "#{config.base_url}#{path}"
     def today = config.today
+    def webcal_url = "webcal://#{URI(config.base_url).host}/kalender.ics"
+    def google_url = "https://www.google.com/calendar/render?cid=#{ERB::Util.url_encode(webcal_url)}"
     def weekday(date) = WEEKDAYS[date.wday]
     def when_text(entry) = [Calendar.days_text(entry), Calendar.time_text(entry.start, entry.end)].compact.join(" · ")
 

@@ -4,7 +4,9 @@
 
 :root { --wrap: 42rem; }
 .meta a { color: inherit; }
-.account { gap: var(--space-2); color: var(--muted); }
+.choices { display: grid; gap: var(--space-4); margin-bottom: var(--space-4); }
+dialog.confirm:focus { outline: none; }
+.choice { display: grid; gap: var(--space-1); justify-items: center; }
 
 main { padding-bottom: var(--space-6); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

@@ -18,7 +18,7 @@
   <header class="page-head wrap">
     <div class="page-head__top">
       <span class="site-name"><%= h config.site_name %></span>
-      <nav class="account"><a href="webcal://<%= URI(config.base_url).host %>/kalender.ics">Abonnieren</a><span aria-hidden="true">·</span><a href="/kalender.ics">ICS</a></nav>
+      <nav class="account"><a href="<%= h webcal_url %>" data-subscribe>Abonnieren</a></nav>
     </div>
 <% unless page_url == "/" -%>
     <a class="back" href="/">← Zum Kalender</a>
@@ -27,5 +27,14 @@
   <main class="wrap">
 <%= body %>
   </main>
+  <dialog class="confirm" id="subscribe" tabindex="-1">
+    <div class="choices">
+      <div class="choice"><a class="button button--lg button--block button--secondary" href="<%= h webcal_url %>">Apple Kalender</a></div>
+      <div class="choice"><a class="button button--lg button--block button--secondary" href="<%= h google_url %>">Google Kalender</a></div>
+      <div class="choice"><a class="button button--lg button--block button--secondary" href="/kalender.ics">Outlook, ICS-Datei</a></div>
+    </div>
+    <form method="dialog" class="dialog-actions"><button value="cancel">Schließen</button></form>
+  </dialog>
+  <script src="/subscribe.js" defer></script>
 </body>
 </html>

@@ -54,13 +54,14 @@ class CalendarTest < Minitest::Test
 
   def test_build_writes_page_feed_and_assets
     capture_io { @files = build(json(event(*MARKT, places: PLACE, note: "jeden Samstag"))) }
-    assert_equal %w[404.html index.html kalender.ics style.css], @files.keys.reject { |k| k.start_with?("shared/") }.sort
+    assert_equal %w[404.html index.html kalender.ics style.css subscribe.js], @files.keys.reject { |k| k.start_with?("shared/") }.sort
     assert_includes @files.keys, "shared/components.css"
     page = @files["index.html"]
     refute_includes page, "<h2"
     assert_includes page, "Samstag, 12. Dezember · 14:00 Uhr"
     assert_includes page, "Marktplatz · jeden Samstag"
     assert_includes page, "webcal://k.example.de/kalender.ics"
+    assert_includes page, "https://www.google.com/calendar/render?cid=webcal%3A%2F%2Fk.example.de%2Fkalender.ics"
     refute_includes page, "noindex"
   end
 
