@@ -5,7 +5,6 @@
 :root { --wrap: 42rem; }
 .meta a { color: inherit; }
 .title-row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); }
-.title-row + .page-body { margin-top: var(--space-4); }
 .choices { display: grid; gap: var(--space-4); margin-bottom: var(--space-4); }
 dialog.confirm:focus { outline: none; }
 .choice { display: grid; gap: var(--space-1); justify-items: center; }
