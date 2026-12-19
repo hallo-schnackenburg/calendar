@@ -209,6 +209,7 @@ class CalendarTest < Minitest::Test
     require "sqlite3"
     path = File.join(dir, "entries.sqlite")
     db = SQLite3::Database.new(path)
+    db.execute("PRAGMA user_version = 2")
     db.execute_batch(<<~SQL)
       CREATE TABLE dates (entry TEXT NOT NULL, title TEXT NOT NULL, start TEXT NOT NULL, "end" TEXT, note TEXT, data TEXT NOT NULL);
       CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -241,5 +242,14 @@ class CalendarTest < Minitest::Test
   def test_a_missing_database_is_an_error
     error = assert_raises(RuntimeError) { Calendar::Feed.from_database("/nonexistent/entries.sqlite") }
     assert_includes error.message, "does not exist"
+  end
+
+  def test_a_database_of_another_version_is_an_error
+    Dir.mktmpdir do |dir|
+      path = make_database(dir)
+      SQLite3::Database.new(path) { |db| db.execute("PRAGMA user_version = 1") }
+      error = assert_raises(RuntimeError) { Calendar::Feed.from_database(path) }
+      assert_includes error.message, "has version 1"
+    end
   end
 end
