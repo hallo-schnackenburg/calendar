@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Makes tmp/calendar.json from the data (what the CI of the data repo publishes on the branch `artifacts`), for bin/build and bin/serve.
+# Makes tmp/entries.sqlite from the data (what the CI of the data repo publishes on the branch `artifacts`), for bin/build and bin/serve.
 # CONTENTS_DIR: the data repo (default ../database/dev), EDITOR_DIR: the editor repo (default ../editor).
 # bin/data [ref], or CONTENTS_REF: a branch, a tag, a commit or a pull request (`pr/12`) of the data repo to read instead of what is checked out there; the
 # checkout stays as it is. A branch is looked up on origin (fetched first), `pr/12` is the head of pull request 12.
@@ -19,9 +19,9 @@ if [ -n "$ref" ]; then
   checkout="$root/tmp/data"
   rm -rf "$checkout"
   mkdir -p "$checkout"
-  git -C "$data" archive "$rev" entities | tar -x -C "$checkout"
+  git -C "$data" archive "$rev" | tar -x -C "$checkout"
   data="$checkout"
   echo "data: $ref ($rev)" >&2
 fi
 cd "$editor"
-npm run --silent build-calendar --workspace @editor/core -- "$data" "$root/tmp"
+npm run --silent build-sqlite --workspace @editor/core -- "$data" "$root/tmp" > /dev/null

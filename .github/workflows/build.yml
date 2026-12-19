@@ -1,11 +1,11 @@
-# Builds the calendar site from the calendar.json of a data repository and publishes it on Cloudflare Pages (project schnackenburg-calendar; the dev data: schnackenburg-calendar-dev, on https://kalender.dev.schnackenburg.de). Started
-# by the job `artifacts` of the data repository when calendar.json changed (the editor's consumers.yaml), for a pull request by its job `previews`, by
+# Builds the calendar site from the database (entries.sqlite) of a data repository and publishes it on Cloudflare Pages (project schnackenburg-calendar; the dev data: schnackenburg-calendar-dev, on https://kalender.dev.schnackenburg.de). Started
+# by the job `artifacts` of the data repository when entries.sqlite changed (the editor's consumers.yaml), for a pull request by its job `previews`, by
 # the schedule below, or by hand.
 #
 #   source  the data repository (owner/name); the production repository gives the main branch of the project, any other one its own branch
 #           (database-dev: its own project). The schedule uses the variable SCHEDULE_SOURCE of this repository, the production repository
 #           if it is not set (it fails every night as long as that is not in use, on purpose: so it is not forgotten).
-#   ref     `main`: the calendar.json of the branch `artifacts`; `pr/<number>`: the one a pull request made (branch `previews`, pr/<number>/calendar.json),
+#   ref     `main`: the entries.sqlite of the branch `artifacts`; `pr/<number>`: the one a pull request made (branch `previews`, pr/<number>/entries.sqlite),
 #           the address of its deployment is then put into a comment of the pull request
 #
 # The list is cut at the day of the build, so it is made again every night. Only the production site is for search engines.
@@ -62,21 +62,21 @@ jobs:
         with:
           ruby-version: '3.3'
           bundler-cache: true
-      - name: Get calendar.json
+      - name: Get entries.sqlite
         run: |
           # git, not raw.githubusercontent.com: that is cached for minutes
           case "$REF" in
-            main) git clone --quiet --depth 1 --branch artifacts "https://github.com/$SOURCE.git" "$RUNNER_TEMP/artifacts"; path="$RUNNER_TEMP/artifacts/calendar.json" ;;
-            pr/*) git clone --quiet --depth 1 --branch previews "https://github.com/$SOURCE.git" "$RUNNER_TEMP/artifacts"; path="$RUNNER_TEMP/artifacts/$REF/calendar.json" ;;
+            main) git clone --quiet --depth 1 --branch artifacts "https://github.com/$SOURCE.git" "$RUNNER_TEMP/artifacts"; path="$RUNNER_TEMP/artifacts/entries.sqlite" ;;
+            pr/*) git clone --quiet --depth 1 --branch previews "https://github.com/$SOURCE.git" "$RUNNER_TEMP/artifacts"; path="$RUNNER_TEMP/artifacts/$REF/entries.sqlite" ;;
             *) echo "::error::ref must be main or pr/<number>"; exit 1 ;;
           esac
           mkdir -p tmp
-          cp "$path" tmp/calendar.json
+          cp "$path" tmp/entries.sqlite
           # shown under every page: the commit of the data the calendar was made from
           echo "DATA_COMMIT=$(git -C "$RUNNER_TEMP/artifacts" rev-parse --short=7 HEAD)" >> "$GITHUB_ENV"
       - name: Build
         env:
-          BASE_URL: ${{ vars.BASE_URL || 'https://schnackenburg-calendar.pages.dev' }}
+          BASE_URL: ${{ vars.BASE_URL || 'https://schnackenburg-calendar-production.pages.dev' }}
           ID_BASE_URL: ${{ vars.ID_BASE_URL }}
           PREVIEW: ${{ (inputs.branch != '' || (inputs.ref != '' && inputs.ref != 'main')) && 'yes' || '' }}
         run: |
@@ -107,8 +107,7 @@ jobs:
           env="${name#database-}"    # production, dev
           # The test environment of the data (dev) has a project of its own, so that it can have its own domain (a custom domain belongs to the
           # production branch of a project).
-          project=schnackenburg-calendar
-          if [ "$env" = dev ]; then project="$project-dev"; fi
+          project="schnackenburg-calendar-$env"   # schnackenburg-calendar-production, schnackenburg-calendar-dev
           if [ "$REF" = main ]; then
             branch=main
           else

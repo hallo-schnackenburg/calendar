@@ -1,5 +1,5 @@
 #!/usr/bin/env ruby
-# Makes calendar.json from the local data, builds the site, serves _site/ locally and rebuilds when templates, assets, lib or the data change
+# Makes entries.sqlite from the local data, builds the site, serves _site/ locally and rebuilds when templates, assets, lib or the data change
 # (polling, no extra gems).
 #   bin/serve [ref]   ref: a branch, tag, commit or pull request (pr/12) of the data repo, instead of its checkout (bin/data)
 require "bundler/setup"

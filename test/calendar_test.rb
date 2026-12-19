@@ -42,10 +42,8 @@ class CalendarTest < Minitest::Test
 
   def build(feed_json, env = {})
     Dir.mktmpdir do |dir|
-      source = File.join(dir, "calendar.json")
-      File.write(source, JSON.generate(feed_json))
       out = File.join(dir, "_site")
-      Calendar::Builder.new(Calendar::Config.new({ "CALENDAR_FILE" => source, "OUT_DIR" => out, "TODAY" => "2026-12-09", "BASE_URL" => "https://k.example.de/" }.merge(env))).call
+      Calendar::Builder.new(Calendar::Config.new({ "OUT_DIR" => out, "TODAY" => "2026-12-09", "BASE_URL" => "https://k.example.de/" }.merge(env)), feed: Calendar::Feed.new(feed_json)).call
       return Dir[File.join(out, "**", "*")].select { |f| File.file?(f) }.to_h { |f| [f.sub("#{out}/", ""), File.read(f)] }
     end
   end
@@ -204,5 +202,44 @@ class CalendarTest < Minitest::Test
       capture_io { @files = build(json(event(*MARKT, places: place)), "TILES_DIR" => cache, "FETCH_TILES" => "0") }
       refute_includes @files["termine/wochenmarkt-2026-12-12/index.html"], "map-box"
     end
+  end
+
+  # A database as editor/core/scripts/sqlite-write.ts makes it, with the tables the site reads.
+  def make_database(dir, events = [])
+    require "sqlite3"
+    path = File.join(dir, "entries.sqlite")
+    db = SQLite3::Database.new(path)
+    db.execute_batch(<<~SQL)
+      CREATE TABLE dates (entry TEXT NOT NULL, title TEXT NOT NULL, start TEXT NOT NULL, "end" TEXT, note TEXT, data TEXT NOT NULL);
+      CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+      INSERT INTO meta VALUES ('generated', '2026-12-09T21:00:00.000Z');
+    SQL
+    events.each { |e| db.execute("INSERT INTO dates VALUES (?, ?, ?, ?, NULL, ?)", [e["id"], e["title"], e["start"], e["end"], JSON.generate(e)]) }
+    db.close
+    path
+  end
+
+  def test_the_feed_is_made_from_the_dates_of_the_database
+    Dir.mktmpdir do |dir|
+      path = make_database(dir, [event("b", "Später", "2026-12-20T10:00", places: PLACE), event(*MARKT)])
+      feed = Calendar::Feed.from_database(path)
+      assert_equal %w[Wochenmarkt Später], feed.events.map(&:title)
+      assert_equal "Marktplatz", feed.events.last.places.first["name"]
+      assert_equal "2026-12-09T21:00:00.000Z", feed.generated
+    end
+  end
+
+  def test_a_database_without_dates_gives_a_calendar_without_dates
+    Dir.mktmpdir do |dir|
+      out = File.join(dir, "_site")
+      capture_io { Calendar::Builder.new(Calendar::Config.new("DATABASE_FILE" => make_database(dir), "OUT_DIR" => out, "TODAY" => "2026-12-09")).call }
+      assert File.exist?(File.join(out, "index.html"))
+      assert_includes File.read(File.join(out, "kalender.ics")), "END:VCALENDAR"
+    end
+  end
+
+  def test_a_missing_database_is_an_error
+    error = assert_raises(RuntimeError) { Calendar::Feed.from_database("/nonexistent/entries.sqlite") }
+    assert_includes error.message, "does not exist"
   end
 end

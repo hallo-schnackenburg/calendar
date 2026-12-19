@@ -6,9 +6,10 @@ require "json"
 require "shellwords"
 require "time"
 require "uri"
+require_relative "database"
 require_relative "map"
 
-# The calendar site: a client of calendar.json (what the CI of the data repository makes from its events, core/src/calendar.ts). It makes the
+# The calendar site: a client of the database of a data repository (entries.sqlite, see database.rb): it decides itself what it shows. It makes the
 # calendar as one page (the dates still to come, by month, the programme of an event under it) and the feed for calendar programs
 # (kalender.ics). Nothing else is read. Dates are local time (Europe/Berlin): "2027-07-16" is a day, "2027-07-16T16:00" a day with a time.
 module Calendar
@@ -38,10 +39,10 @@ module Calendar
   end
 
   class Config
-    attr_reader :calendar_file, :out_dir, :base_url, :id_base_url, :site_name, :today, :noindex, :tiles_dir, :fetch_tiles
+    attr_reader :database_file, :out_dir, :base_url, :id_base_url, :site_name, :today, :noindex, :tiles_dir, :fetch_tiles
 
     def initialize(env = ENV)
-      @calendar_file = File.expand_path(env.fetch("CALENDAR_FILE", File.join(ROOT, "tmp", "calendar.json")))
+      @database_file = File.expand_path(env.fetch("DATABASE_FILE", File.join(ROOT, "tmp", "entries.sqlite")))
       @out_dir       = File.expand_path(env.fetch("OUT_DIR", File.join(ROOT, "_site")))
       @base_url      = env.fetch("BASE_URL", "https://kalender.schnackenburg.de").sub(%r{/+\z}, "")
       @id_base_url   = env.fetch("ID_BASE_URL", "https://id.schnackenburg.de").chomp("/") # the sign-in service (the form to suggest a date asks it who is there)
@@ -86,19 +87,14 @@ module Calendar
     "#{from}#{"–#{to}" if to} Uhr"
   end
 
-  # The dates of calendar.json.
+  # The dates of the database.
   class Feed
-    attr_reader :generated, :from, :to, :events
+    attr_reader :generated, :events
 
-    def self.load(path)
-      raise "#{path} does not exist: make it with bin/data (or set CALENDAR_FILE)" unless File.exist?(path)
-      new(JSON.parse(File.read(path)))
-    end
+    def self.from_database(path) = new(Database.new(path).feed_data)
 
     def initialize(json)
       @generated = json["generated"].to_s
-      @from = Date.parse(json["from"])
-      @to   = Date.parse(json["to"])
       @events = Array(json["events"]).map do |e|
         Entry.new(id: e["id"], title: e["title"], start: e["start"], end: e["end"], note: e["note"], description: e["description"], places: Array(e["places"]),
                   organizers: Array(e["organizers"]), links: Array(e["links"]),
@@ -240,10 +236,11 @@ module Calendar
   end
 
   class Builder
-    def initialize(config = Config.new) = @config = config
+    # `feed`: the dates to build the site from, instead of those of the database of the configuration.
+    def initialize(config = Config.new, feed: nil) = (@config, @feed = config, feed)
 
     def call
-      feed = Feed.load(@config.calendar_file)
+      feed = @feed || Feed.from_database(@config.database_file)
       @context = Context.new(@config, feed)
       FileUtils.rm_rf(@config.out_dir)
       FileUtils.mkdir_p(@config.out_dir)
