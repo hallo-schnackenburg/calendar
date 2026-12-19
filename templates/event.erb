@@ -19,11 +19,11 @@
 <%   if (found = map(entry)) -%>
 <%     place, map = found -%>
     <div class="map-box">
-      <a class="map" href="https://www.openstreetmap.org/?mlat=<%= map.lat %>&amp;mlon=<%= map.lon %>#map=17/<%= map.lat %>/<%= map.lon %>" aria-label="Karte: <%= h place["name"] %>">
+      <a class="map" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=<%= map.lat %>&amp;mlon=<%= map.lon %>#map=17/<%= map.lat %>/<%= map.lon %>" aria-label="Karte: <%= h place["name"] %>">
         <span class="map__grid" style="grid-template-columns:repeat(<%= map.columns %>,256px);margin:-<%= map.top.round %>px 0 0 -<%= map.left.round %>px"><% map.tiles.each do |x, y| %><img src="/karten/<%= Calendar::Map::ZOOM %>/<%= x %>/<%= y %>.png" width="256" height="256" alt="" loading="lazy"><% end %></span>
         <span class="map__pin"></span>
       </a>
-      <p class="attribution"><a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> ©</p>
+      <p class="attribution"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> ©</p>
     </div>
 <%   end -%>
 <%   if entry.parts.any? -%>

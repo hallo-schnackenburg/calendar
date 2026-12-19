@@ -189,7 +189,7 @@ class CalendarTest < Minitest::Test
       capture_io { @files = build(json(event(*MARKT, places: place)), env) }
       page = @files["termine/wochenmarkt-2026-12-12/index.html"]
       assert_equal 15, page.scan(%r{<img src="/karten/16/}).size
-      assert_includes page, "<a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> ©"
+      assert_includes page, "<a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap</a> ©"
       assert_includes page, "mlat=53.0175568"
       assert_equal 15, @files.keys.count { |k| k.start_with?("karten/16/") }
       refute_includes @files["index.html"], "karten/"
