@@ -54,7 +54,7 @@ class CalendarTest < Minitest::Test
 
   def test_build_writes_page_feed_and_assets
     capture_io { @files = build(json(event(*MARKT, places: PLACE, note: "jeden Samstag"))) }
-    assert_equal %w[404.html index.html kalender.ics style.css subscribe.js termine/wochenmarkt-2026-12-12/index.html termine/wochenmarkt-2026-12-12/termin.ics], @files.keys.reject { |k| k.start_with?("shared/") }.sort
+    assert_equal %w[404.html index.html kalender.ics ok.js ok/index.html style.css subscribe.js suggest.js termine/wochenmarkt-2026-12-12/index.html termine/wochenmarkt-2026-12-12/termin.ics vorschlagen/index.html], @files.keys.reject { |k| k.start_with?("shared/") }.sort
     assert_includes @files.keys, "shared/components.css"
     assert_includes @files["index.html"], 'href="/termine/wochenmarkt-2026-12-12/"'
     assert_includes @files["index.html"], "chip chip--accent"
@@ -151,6 +151,26 @@ class CalendarTest < Minitest::Test
     assert_equal 1, ics.scan("BEGIN:VEVENT").size
     refute_includes ics, "X-WR-CALNAME"
     assert_equal 2, @files["kalender.ics"].scan("BEGIN:VEVENT").size
+  end
+
+  def test_form_to_suggest_a_date_with_known_places_and_the_sign_in
+    full = event(*MARKT, places: [{ "id" => "p", "name" => "Marktplatz" }])
+    full["organizers"] = [{ "id" => "o", "name" => "Gilde" }]
+    capture_io { @files = build(json(full, event("markt", "Zweiter", "2026-12-12T14:00", places: [{ "id" => "p", "name" => "Marktplatz" }])), "ID_BASE_URL" => "https://id.example.de/") }
+    page = @files["vorschlagen/index.html"]
+    assert_includes page, "<h1>Termin vorschlagen</h1>"
+    assert_equal 1, page.scan('<option value="Marktplatz">').size
+    assert_includes page, '<option value="Gilde">'
+    assert_includes page, 'data-id="https://id.example.de"'
+    assert_includes page, 'href="https://id.example.de/?return=https%3A%2F%2Fk.example.de%2Fvorschlagen%2F">Anmelden'
+    assert_includes page, '<script src="/suggest.js" defer></script>'
+    assert_includes @files["index.html"], 'href="/vorschlagen/" aria-label="Termin vorschlagen"'
+    refute_includes @files["index.html"], "suggest.js"
+    ok = @files["ok/index.html"]
+    assert_includes ok, '<meta name="robots" content="noindex, nofollow">'
+    assert_includes ok, '<script src="/ok.js" defer></script>'
+    assert_includes ok, "data-flash-title"
+    refute_includes @files["termine/wochenmarkt-2026-12-12/index.html"], 'class="account"'
   end
 
   def test_map_from_cached_tiles

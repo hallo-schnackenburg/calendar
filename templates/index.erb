@@ -1,5 +1,5 @@
 <% entries = feed.months(today).flat_map(&:last) -%>
-<div class="page-title title-row"><h1>Kalender</h1><a class="chip chip--accent" href="<%= h webcal_url %>" data-subscribe>Abonnieren</a></div>
+<div class="page-title title-row"><h1>Kalender</h1><span class="actions"><a class="chip" href="<%= h webcal_url %>" data-subscribe>Abonnieren</a><a class="chip chip--accent chip--icon" href="/vorschlagen/" aria-label="Termin vorschlagen" title="Termin vorschlagen"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></a></span></div>
 <div class="page-body">
 <% if entries.empty? -%>
 <p class="meta">Keine Termine.</p>

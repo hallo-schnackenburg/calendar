@@ -1,0 +1,39 @@
+<div class="page-title"><h1>Termin vorschlagen</h1></div>
+<div class="page-body">
+  <form class="suggest panel" data-id="<%= h config.id_base_url %>" data-known="<%= h JSON.generate(known) %>" novalidate>
+    <label class="label" for="title">Titel</label>
+    <textarea class="field grow" id="title" name="title" rows="1" maxlength="100" required></textarea>
+
+    <div class="when-row">
+      <div><label class="label" id="start-label" for="start-day">Datum</label><input class="field" id="start-day" name="start_day" type="date" required></div>
+      <div><label class="label" for="start-time">Uhrzeit</label><input class="field" id="start-time" name="start_time" list="hours" inputmode="numeric" autocomplete="off" maxlength="5"></div>
+      <button class="add" id="add-end" type="button" aria-label="Ende hinzufügen" title="Ende hinzufügen">+</button>
+    </div>
+    <div class="when-row" id="end-row" hidden>
+      <div><label class="label" for="end-day">Ende</label><input class="field" id="end-day" name="end_day" type="date"></div>
+      <div><label class="label" for="end-time">Uhrzeit</label><input class="field" id="end-time" name="end_time" list="hours" inputmode="numeric" autocomplete="off" maxlength="5"></div>
+    </div>
+
+    <div class="group" data-list="places" data-max="3">
+      <label class="label" for="places-0">Ort</label>
+      <div class="items"><input class="field" id="places-0" list="known-places" autocomplete="off" maxlength="120"></div>
+      <button class="add" type="button" aria-label="Ort hinzufügen" title="Ort hinzufügen">+</button>
+    </div>
+    <div class="group" data-list="organizers" data-max="3">
+      <label class="label" for="organizers-0">Veranstalter</label>
+      <div class="items"><input class="field" id="organizers-0" list="known-organizers" autocomplete="off" maxlength="120"></div>
+      <button class="add" type="button" aria-label="Veranstalter hinzufügen" title="Veranstalter hinzufügen">+</button>
+    </div>
+    <datalist id="hours"><% 24.times do |hour| %><option value="<%= format("%02d:00", hour) %>"><% end %></datalist>
+    <datalist id="known-places"><% known["places"].each do |place| %><option value="<%= h place["name"] %>"><% end %></datalist>
+    <datalist id="known-organizers"><% known["organizers"].each do |who| %><option value="<%= h who["name"] %>"><% end %></datalist>
+
+    <label class="label" for="description">Beschreibung</label>
+    <textarea class="field grow" id="description" name="description" rows="3" maxlength="4000"></textarea>
+
+    <div class="send">
+      <button class="button" type="submit">Senden</button>
+      <p class="problem" role="alert" hidden></p>
+    </div>
+  </form>
+</div>

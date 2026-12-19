@@ -14,6 +14,17 @@ require_relative "map"
 module Calendar
   ROOT = File.expand_path("..", __dir__)
 
+  # Reads NAME=value lines of `.env` in the project folder into ENV (for bin/build and bin/serve), e.g. ID_BASE_URL=http://localhost:8790 for the local sign-in.
+  # What is set in the environment already stays.
+  def self.load_env_file(path = File.join(ROOT, ".env"))
+    return unless File.file?(path)
+    File.readlines(path, chomp: true).each do |line|
+      name, value = line.strip.sub(/\Aexport\s+/, "").split("=", 2)
+      next if name.nil? || name.start_with?("#") || value.nil?
+      ENV[name] ||= value.strip.sub(/\A(["'])(.*)\1\z/, '\2')
+    end
+  end
+
   MONTHS = %w[Januar Februar März April Mai Juni Juli August September Oktober November Dezember].freeze
   WEEKDAYS = %w[Sonntag Montag Dienstag Mittwoch Donnerstag Freitag Samstag].freeze
 
@@ -27,12 +38,13 @@ module Calendar
   end
 
   class Config
-    attr_reader :calendar_file, :out_dir, :base_url, :site_name, :today, :noindex, :tiles_dir, :fetch_tiles
+    attr_reader :calendar_file, :out_dir, :base_url, :id_base_url, :site_name, :today, :noindex, :tiles_dir, :fetch_tiles
 
     def initialize(env = ENV)
       @calendar_file = File.expand_path(env.fetch("CALENDAR_FILE", File.join(ROOT, "tmp", "calendar.json")))
       @out_dir       = File.expand_path(env.fetch("OUT_DIR", File.join(ROOT, "_site")))
       @base_url      = env.fetch("BASE_URL", "https://kalender.schnackenburg.de").sub(%r{/+\z}, "")
+      @id_base_url   = env.fetch("ID_BASE_URL", "https://id.schnackenburg.de").chomp("/") # the sign-in service (the form to suggest a date asks it who is there)
       @site_name     = env.fetch("SITE_NAME", "Schnackenburg Kalender")
       @today         = env["TODAY"] ? Date.parse(env["TODAY"]) : Calendar.berlin_today
       @tiles_dir     = File.expand_path(env.fetch("TILES_DIR", File.join(ROOT, "tmp", "tiles")))
@@ -194,6 +206,13 @@ module Calendar
       end
     end
     def absolute(path) = "#{config.base_url}#{path}"
+
+    # The places and organizers of the dates that are known, to pick from in the form to suggest a date: [{"id", "name"}], by name.
+    def known
+      pick = ->(list) { list.uniq { |x| x["id"] }.map { |x| { "id" => x["id"], "name" => x["name"] } }.sort_by { |x| x["name"].downcase } }
+      { "places" => pick.(feed.events.flat_map(&:places)), "organizers" => pick.(feed.events.flat_map(&:organizers)) }
+    end
+
     def today = config.today
     def webcal_url = "webcal://#{URI(config.base_url).host}/kalender.ics"
     def google_url = "https://www.google.com/calendar/render?cid=#{ERB::Util.url_encode(webcal_url)}"
@@ -231,6 +250,8 @@ module Calendar
       FileUtils.cp_r(File.join(ROOT, "assets", "."), @config.out_dir)
       write("index.html", page("index", @config.site_name, "/"))
       write("404.html", page("not_found", "Nicht gefunden", "/404.html"))
+      write("vorschlagen/index.html", page("suggest", "Termin vorschlagen", "/vorschlagen/"))
+      write("ok/index.html", page("ok", "Vielen Dank", "/ok/"))
       write("kalender.ics", feed.ics(@config.base_url, @config.site_name))
       feed.upcoming(@config.today).each do |entry|
         write("#{entry.path[1..]}index.html", page("event", entry.title, entry.path, entry: entry))

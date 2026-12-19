@@ -47,3 +47,38 @@ main { padding-bottom: var(--space-6); }
 .build-toggle { display: inline-flex; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; opacity: 0.6; }
 .build-toggle:hover, .build-toggle[aria-expanded='true'] { opacity: 1; }
 .build span[hidden] { display: none; }
+
+.title-row .actions { display: flex; gap: var(--space-2); flex-wrap: wrap; justify-content: flex-end; }
+.title-row .actions .chip { min-height: 32px; }
+.title-row .actions .chip--icon { width: 32px; padding: 0; justify-content: center; }
+.chip--icon svg { display: block; }
+.suggest { display: grid; gap: var(--space-2); }
+.suggest .label { margin: var(--space-3) 0 0; }
+.suggest > .label:first-child { margin-top: 0; }
+.suggest textarea.field { padding: 0.55rem var(--space-3); line-height: 1.4; resize: none; overflow: hidden; }
+.suggest textarea#description { min-height: calc(3 * 1.4em + 1.1rem + 2px); }
+.suggest input.field { height: var(--field-height); box-sizing: border-box; }
+.suggest input[type="date"].field { min-height: var(--field-height); }
+.suggest input[type="date"].field::-webkit-datetime-edit, .suggest input[type="date"].field::-webkit-datetime-edit-fields-wrapper { padding: 0; margin: 0; }
+/* Safari (system font keywords only exist there) draws the date with an indent of its own and higher than the other fields. */
+@supports (font: -apple-system-body) {
+  .suggest input[type="date"].field { -webkit-appearance: none; appearance: none; display: flex; align-items: center; line-height: normal; }
+  .suggest input[type="date"].field::-webkit-date-and-time-value { margin: 0; min-height: 0; text-align: left; }
+}
+.suggest .when-row { display: grid; grid-template-columns: 1fr 1fr var(--field-height); gap: var(--space-2); align-items: end; }
+.suggest .when-row .add { align-self: end; }
+.suggest .when-row[hidden] { display: none; }
+.suggest .when-row .label { margin-top: var(--space-3); }
+.suggest .group { display: grid; grid-template-columns: 1fr auto; column-gap: var(--space-2); row-gap: var(--space-2); align-items: end; }
+.suggest .group .label { grid-column: 1 / -1; }
+.suggest .items { display: grid; gap: var(--space-2); }
+.suggest .add { width: var(--field-height); height: var(--field-height); align-self: start; border: 1px solid var(--field-border); border-radius: var(--radius-lg); background: var(--surface); color: var(--muted); font: 500 20px/1 var(--font-body); cursor: pointer; }
+.suggest .add:hover { color: var(--foreground); }
+.suggest .add[hidden] { display: none; }
+.suggest .send { display: flex; align-items: center; gap: var(--space-4); margin-top: var(--space-4); }
+.suggest .send .button { min-width: 8rem; }
+.suggest .problem { margin: 0; color: var(--danger); font-size: 14px; }
+.suggest .problem[hidden] { display: none; }
+.thanks { display: grid; gap: var(--space-3); }
+.thanks p { margin: 0; }
+.thanks .links { display: flex; gap: var(--space-4); }

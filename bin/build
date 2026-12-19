@@ -3,4 +3,6 @@
 require "bundler/setup"
 require_relative "../lib/calendar"
 
+Calendar.load_env_file
+
 Calendar::Builder.new.call
