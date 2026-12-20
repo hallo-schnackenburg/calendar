@@ -64,7 +64,7 @@ class QuietLog < WEBrick::Log
 end
 
 server = WEBrick::HTTPServer.new(Port: port, BindAddress: "127.0.0.1", AccessLog: [], Logger: QuietLog.new($stderr, WEBrick::Log::WARN))
-# What the Pages Function does in Cloudflare: /api goes to the central Worker (npm run local:worker in editor), on the same address.
+# What the Pages Function does in Cloudflare: /api goes to the api Worker (npm run local:api in editor), on the same address.
 api = URI(ENV.fetch("API_URL", "http://localhost:8789"))
 server.mount_proc("/api") do |req, res|
   uri = URI("#{api}#{req.unparsed_uri}")
@@ -80,7 +80,7 @@ server.mount_proc("/api") do |req, res|
 rescue SystemCallError
   res.status = 502
   res.content_type = "application/json"
-  res.body = JSON.generate(error: "Der Worker ist nicht erreichbar (npm run local:worker in editor).")
+  res.body = JSON.generate(error: "Der Worker ist nicht erreichbar (npm run local:api in editor).")
 end
 
 server.mount_proc("/") do |req, res|
