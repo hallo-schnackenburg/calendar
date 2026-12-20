@@ -252,4 +252,11 @@ class CalendarTest < Minitest::Test
       assert_includes error.message, "has version 1"
     end
   end
+  def test_page_views_are_counted_only_with_a_valid_token
+    capture_io { @files = build(json(event(*MARKT)), "WEB_ANALYTICS_TOKEN" => "0123456789abcdef0123456789abcdef") }
+    assert_includes @files["index.html"], %(data-cf-beacon='{"token": "0123456789abcdef0123456789abcdef"}')
+    assert_includes @files["termine/wochenmarkt-2026-12-12/index.html"], "cloudflareinsights"
+    capture_io { @files = build(json(event(*MARKT)), "WEB_ANALYTICS_TOKEN" => "short") }
+    refute_includes @files["index.html"], "cloudflareinsights"
+  end
 end

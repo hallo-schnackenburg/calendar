@@ -53,5 +53,8 @@
 <% elsif page_url == "/ok/" -%>
   <script src="/ok.js" defer></script>
 <% end -%>
+<% if config.analytics_token -%>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "<%= config.analytics_token %>"}'></script>
+<% end -%>
 </body>
 </html>
