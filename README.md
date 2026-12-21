@@ -20,6 +20,7 @@ Settings (environment variables):
 | `SITE_NAME`     | `Schnackenburg Kalender`             | title of the site and the feed |
 | `TODAY`         | today in Berlin                      | the day the list is cut at (`2026-12-09`) |
 | `NOINDEX`       | –                                    | `1`: not for search engines (meta tag and `_headers`); the build workflow sets it for everything but the production data |
+| `ENVIRONMENT` | `local` | `production`, `dev` or `test`: the colour of the icon in the tab; the build workflow sets it (a preview is `dev`) |
 | `WEB_ANALYTICS_TOKEN` | –                              | the token of the site at Cloudflare Web Analytics: the pages count their views (no cookies); the build workflow takes it from the repository variable WEB_ANALYTICS_TOKEN (set by `bin/infra apply`), for the production site only |
 | `CONTENTS_DIR`  | `../database/dev`                    | data for `bin/data` and `bin/serve` |
 | `CONTENTS_REF`  | –                                    | the same as the argument `ref` |

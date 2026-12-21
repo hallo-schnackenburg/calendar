@@ -39,7 +39,7 @@ module Calendar
   end
 
   class Config
-    attr_reader :database_file, :out_dir, :base_url, :id_base_url, :site_name, :today, :noindex, :analytics_token, :tiles_dir, :fetch_tiles
+    attr_reader :database_file, :out_dir, :base_url, :id_base_url, :site_name, :today, :noindex, :icon, :analytics_token, :tiles_dir, :fetch_tiles
 
     def initialize(env = ENV)
       @database_file = File.expand_path(env.fetch("DATABASE_FILE", File.join(ROOT, "tmp", "entries.sqlite")))
@@ -51,6 +51,10 @@ module Calendar
       @tiles_dir     = File.expand_path(env.fetch("TILES_DIR", File.join(ROOT, "tmp", "tiles")))
       @fetch_tiles   = env["FETCH_TILES"] != "0" # 0: only the tiles in the cache (tests, offline)
       @noindex       = env["NOINDEX"] == "1" # test deployments: not for search engines
+      # Where the site runs: production, dev or test (the build workflow says it); nothing said is the own machine. It has its own colour of icon.
+      environment = env.fetch("ENVIRONMENT", "local")
+      abort "ENVIRONMENT is #{environment}, but must be local, dev, test or production." unless %w[local dev test production].include?(environment)
+      @icon = environment == "production" ? "calendar" : "calendar-#{environment}"
       @analytics_token = env["WEB_ANALYTICS_TOKEN"].to_s[/\A\h{32}\z/] # Cloudflare Web Analytics (no cookies); none: nothing is counted
     end
   end

@@ -9,9 +9,8 @@
   <title><%= h [page_title, config.site_name].compact.uniq.join(" – ") %></title>
   <link rel="canonical" href="<%= h absolute(page_url) %>">
   <link rel="alternate" type="text/calendar" title="<%= h config.site_name %>" href="/kalender.ics">
-<% icon = "calendar#{'-dev' if config.noindex}" -%>
-  <link rel="icon" type="image/svg+xml" href="/shared/icons/<%= icon %>.svg">
-  <link rel="apple-touch-icon" href="/shared/icons/<%= icon %>.png">
+  <link rel="icon" type="image/svg+xml" href="/shared/icons/<%= config.icon %>.svg">
+  <link rel="apple-touch-icon" href="/shared/icons/<%= config.icon %>.png">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
