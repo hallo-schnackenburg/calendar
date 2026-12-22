@@ -1,0 +1,12 @@
+# Pages project of the calendar of the end-to-end tests (kalender.test.schnackenburg.de), made of the data of database-test. See wrangler.production.toml.
+name = "schnackenburg-calendar-test"
+pages_build_output_dir = "_site"
+compatibility_date = "2026-09-01"
+
+[[env.production.services]]
+binding = "API"
+service = "schnackenburg-api-worker-test"
+
+[[env.preview.services]]
+binding = "API"
+service = "schnackenburg-api-worker-test"
