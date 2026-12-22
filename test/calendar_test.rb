@@ -209,7 +209,7 @@ class CalendarTest < Minitest::Test
     require "sqlite3"
     path = File.join(dir, "entries.sqlite")
     db = SQLite3::Database.new(path)
-    db.execute("PRAGMA user_version = 3")
+    db.execute("PRAGMA user_version = 4")
     db.execute_batch(<<~SQL)
       CREATE TABLE dates (entry TEXT NOT NULL, title TEXT NOT NULL, start TEXT NOT NULL, "end" TEXT, note TEXT, data TEXT NOT NULL);
       CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
