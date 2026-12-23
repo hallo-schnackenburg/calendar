@@ -1,0 +1,12 @@
+# Pages project of the calendar of staging (kalender.staging.schnackenburg.de), made of the data of database-staging. See wrangler.production.toml.
+name = "schnackenburg-calendar-staging"
+pages_build_output_dir = "_site"
+compatibility_date = "2026-09-01"
+
+[[env.production.services]]
+binding = "API"
+service = "schnackenburg-api-worker-staging"
+
+[[env.preview.services]]
+binding = "API"
+service = "schnackenburg-api-worker-staging"
